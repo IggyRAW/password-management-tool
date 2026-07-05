@@ -1,0 +1,62 @@
+<Window x:Class="PasswordManager.Views.ProjectManagerDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="プロジェクト管理"
+        Icon="/Assets/app-icon.ico"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#1E1E1E"
+        Foreground="#FFFFFF">
+    <materialDesign:Card Margin="16" Padding="24" Width="420">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="プロジェクト管理"
+                       Style="{StaticResource MaterialDesignHeadline6TextBlock}"
+                       Foreground="#FFFFFF"
+                       Margin="0,0,0,16" />
+
+            <ListBox Grid.Row="1"
+                     ItemsSource="{Binding Projects}"
+                     SelectedItem="{Binding SelectedProject}"
+                     DisplayMemberPath="Name"
+                     MinHeight="180"
+                     Margin="0,0,0,16" />
+
+            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                <TextBox materialDesign:HintAssist.Hint="プロジェクト名"
+                         Text="{Binding ProjectName, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                         Margin="0,0,0,8" />
+                <TextBlock Text="{Binding ErrorMessage}"
+                           Foreground="{DynamicResource MaterialDesignValidationErrorBrush}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="新規"
+                        Command="{Binding NewProjectCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Margin="0,0,8,0" />
+                <Button Content="削除"
+                        Command="{Binding DeleteProjectCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Margin="0,0,8,0" />
+                <Button Content="保存"
+                        Command="{Binding SaveProjectCommand}"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Margin="0,0,8,0"
+                        Click="SaveAndCloseButton_Click" />
+                <Button Content="閉じる"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Click="CloseButton_Click" />
+            </StackPanel>
+        </Grid>
+    </materialDesign:Card>
+</Window>

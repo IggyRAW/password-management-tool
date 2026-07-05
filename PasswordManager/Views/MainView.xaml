@@ -1,0 +1,298 @@
+<UserControl x:Class="PasswordManager.Views.MainView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="追加"
+                        Command="{Binding AddEntryCommand}"
+                        Style="{StaticResource MaterialDesignRaisedButton}"
+                        Margin="0,0,8,0" />
+                <Button Content="プロジェクト"
+                        Command="{Binding ManageProjectsCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        Margin="0,0,8,0" />
+                <Button Content="ログアウト"
+                        Command="{Binding LogoutCommand}"
+                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+            </StackPanel>
+
+            <TextBox materialDesign:HintAssist.Hint="タイトル・プロジェクト・タグを検索..."
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                     Width="360"
+                     HorizontalAlignment="Left" />
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <materialDesign:Card Grid.Column="0" Padding="12" Margin="0,0,12,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="プロジェクト"
+                                   Style="{StaticResource AppCaptionTextBlock}"
+                                   FontSize="16"
+                                   Margin="0,0,0,8" />
+                        <Button Content="すべて"
+                                Command="{Binding SelectAllProjectsCommand}"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Margin="0,0,0,4" />
+                        <ListBox ItemsSource="{Binding Projects}"
+                                 SelectedItem="{Binding SelectedProject}"
+                                 DisplayMemberPath="Name"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 MaxHeight="140"
+                                 Margin="0,0,0,16" />
+
+                        <TextBlock Text="カテゴリ"
+                                   Style="{StaticResource AppCaptionTextBlock}"
+                                   FontSize="16"
+                                   Margin="0,0,0,8" />
+                        <CheckBox Content="すべて"
+                                  IsChecked="{Binding FilterAll}"
+                                  Margin="0,0,0,8" />
+                        <CheckBox Content="AWS"
+                                  IsChecked="{Binding FilterAws}"
+                                  Margin="0,0,0,8" />
+                        <CheckBox Content="Database"
+                                  IsChecked="{Binding FilterDatabase}"
+                                  Margin="0,0,0,8" />
+                        <CheckBox Content="Server"
+                                  IsChecked="{Binding FilterServer}"
+                                  Margin="0,0,0,8" />
+                        <CheckBox Content="API"
+                                  IsChecked="{Binding FilterApi}"
+                                  Margin="0,0,0,8" />
+                        <CheckBox Content="Web Account"
+                                  IsChecked="{Binding FilterWebAccount}"
+                                  Margin="0,0,0,16" />
+
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right"
+                                    Content="解除"
+                                    Command="{Binding ClearTagFiltersCommand}"
+                                    Style="{StaticResource MaterialDesignFlatButton}"
+                                    Foreground="#FFFFFF" />
+                            <TextBlock Text="タグ"
+                                       Style="{StaticResource AppCaptionTextBlock}"
+                                       FontSize="16" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding TagFilters}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              Margin="0,0,0,6" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="1" Padding="0" Margin="0,0,12,0" ClipToBounds="True">
+                <ListView ItemsSource="{Binding EntriesView}"
+                          ClipToBounds="True"
+                          SelectedItem="{Binding SelectedEntry}"
+                          BorderThickness="0"
+                          Foreground="#FFFFFF">
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="プロジェクト" Width="120">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ProjectName, TargetNullValue=未分類}"
+                                                   Style="{StaticResource AppListCellTextBlock}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="タイトル" Width="160">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource AppListCellTextBlock}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="カテゴリ" Width="90">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Category, Converter={StaticResource CategoryDisplayConverter}}"
+                                                   Style="{StaticResource AppListCellTextBlock}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="タグ" Width="140">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Tags, Converter={StaticResource TagsDisplayConverter}}"
+                                                   Style="{StaticResource AppListCellTextBlock}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="更新" Width="120">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding UpdatedAt, StringFormat={}{0:yyyy/MM/dd HH:mm}}"
+                                                   Style="{StaticResource AppListCellTextBlock}" />
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </materialDesign:Card>
+
+            <materialDesign:Card Grid.Column="2" Padding="16">
+                <ScrollViewer x:Name="DetailScrollViewer"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <Grid Width="{Binding ViewportWidth, ElementName=DetailScrollViewer}">
+                        <StackPanel Visibility="{Binding SelectedEntry, Converter={StaticResource NullToBoolConverter}}">
+                            <TextBlock Text="{Binding SelectedEntry.Title}"
+                                       Style="{StaticResource MaterialDesignHeadline6TextBlock}"
+                                       Foreground="#FFFFFF"
+                                       Margin="0,0,0,4" />
+                            <TextBlock Style="{StaticResource AppSecondaryTextBlock}"
+                                       Margin="0,0,0,4">
+                                <Run Text="プロジェクト: " />
+                                <Run Text="{Binding SelectedEntry.ProjectName, Mode=OneWay, TargetNullValue=未分類}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource AppSecondaryTextBlock}"
+                                       Margin="0,0,0,4">
+                                <Run Text="カテゴリ: " />
+                                <Run Text="{Binding SelectedEntry.Category, Converter={StaticResource CategoryDisplayConverter}, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Margin="0,0,0,16"
+                                       Style="{StaticResource AppSecondaryTextBlock}"
+                                       TextWrapping="Wrap">
+                                <Run Text="タグ: " />
+                                <Run Text="{Binding SelectedEntry.Tags, Converter={StaticResource TagsDisplayConverter}, Mode=OneWay, TargetNullValue=-}" />
+                            </TextBlock>
+
+                            <TextBlock Text="ユーザー名" Style="{StaticResource AppCaptionTextBlock}" />
+                            <Grid Margin="0,4,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="0" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SelectedEntry.Username}"
+                                           Foreground="#FFFFFF"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Button Grid.Column="1"
+                                        Command="{Binding CopyUsernameCommand}"
+                                        Style="{StaticResource CopyIconButton}"
+                                        ToolTip="ユーザー名をコピー" />
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="パスワード"
+                                           Style="{StaticResource AppCaptionTextBlock}"
+                                           VerticalAlignment="Center" />
+                                <ToggleButton IsChecked="{Binding IsPasswordVisible}"
+                                              Style="{StaticResource PasswordVisibilityIconToggle}"
+                                              Margin="4,0,0,0" />
+                            </StackPanel>
+                            <Grid Margin="0,4,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="0" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           VerticalAlignment="Center"
+                                           Foreground="#FFFFFF"
+                                           TextTrimming="CharacterEllipsis">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{Binding SelectedEntry.Password, Converter={StaticResource PasswordMaskConverter}}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPasswordVisible}" Value="True">
+                                                    <Setter Property="Text" Value="{Binding SelectedEntry.Password}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Button Grid.Column="1"
+                                        Command="{Binding CopyPasswordCommand}"
+                                        Style="{StaticResource CopyIconButton}"
+                                        ToolTip="パスワードをコピー" />
+                            </Grid>
+
+                            <TextBlock Text="URL" Style="{StaticResource AppCaptionTextBlock}" />
+                            <Grid Margin="0,4,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" MinWidth="0" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           Text="{Binding SelectedEntry.Url}"
+                                           Foreground="#FFFFFF"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis" />
+                                <Button Grid.Column="1"
+                                        Command="{Binding CopyUrlCommand}"
+                                        Style="{StaticResource CopyIconButton}"
+                                        ToolTip="URL をコピー" />
+                            </Grid>
+
+                            <TextBlock Text="メモ" Style="{StaticResource AppCaptionTextBlock}" />
+                            <TextBlock Text="{Binding SelectedEntry.Notes}"
+                                       Foreground="#FFFFFF"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,0,16"
+                                       MaxHeight="120" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="編集"
+                                        Command="{Binding EditEntryCommand}"
+                                        Style="{StaticResource MaterialDesignRaisedButton}"
+                                        Margin="0,0,8,0" />
+                                <Button Content="削除"
+                                        Command="{Binding DeleteEntryCommand}"
+                                        Style="{StaticResource MaterialDesignOutlinedButton}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Text="エントリを選択してください"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource AppSecondaryTextBlock}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedEntry, Converter={StaticResource NullToBoolConverter}}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </ScrollViewer>
+            </materialDesign:Card>
+        </Grid>
+
+        <TextBlock Grid.Row="2"
+                   Text="{Binding StatusMessage}"
+                   Style="{StaticResource AppSecondaryTextBlock}"
+                   Margin="0,12,0,0" />
+    </Grid>
+</UserControl>
